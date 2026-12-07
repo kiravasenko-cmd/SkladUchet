@@ -10,7 +10,7 @@ namespace SkladUchet.Data
     {
         private const string LockMovements = "SELECT COUNT_BIG(*) FROM bazadvizheniya WITH (TABLOCKX, HOLDLOCK)";
 
-        private static void CheckBalance(SqlConnection cn, SqlTransaction tx, int tmc, int sklad, DateTime changedDate)
+        private static void CheckBalance(SqlConnection cn, SqlTransaction tx, int tmc, int sklad, DateTime changedDate, string errorMessage = null)
         {
             const string sql = @"
                 WITH daily AS (
@@ -33,8 +33,13 @@ namespace SkladUchet.Data
                 cmd.Parameters.AddWithValue("@d", changedDate.Date);
                 var date = cmd.ExecuteScalar();
                 if (date != null && date != DBNull.Value)
+                {
+                    string day = ((DateTime)date).ToString("dd.MM.yyyy");
+                    if (!string.IsNullOrEmpty(errorMessage))
+                        throw new InvalidOperationException(errorMessage + " (" + day + ").");
                     throw new InvalidOperationException("Недостаточно товара: остаток станет отрицательным на " +
-                        ((DateTime)date).ToString("dd.MM.yyyy") + ". Проверьте движения по этому товару и складу.");
+                        day + ". Проверьте движения по этому товару и складу.");
+                }
             }
         }
 
@@ -63,6 +68,42 @@ namespace SkladUchet.Data
                     cmd.ExecuteNonQuery();
                 }
                 if (name == "Расход") CheckBalance(cn, tx, tmc, sklad, date);
+                tx.Commit();
+            }
+        }
+
+        /// <summary>
+        /// Корректировка по результатам инвентаризации. Расход списывает недостачу,
+        /// приход зачисляет излишки. Проверяется, что после корректировки остаток
+        /// не уходит в минус в последующие дни.
+        /// </summary>
+        public static void ApplyInventoryCorrection(int tmc, int sklad, string keeper, int operation, DateTime date, decimal quantity)
+        {
+            using (var cn = Db.Open())
+            using (var tx = cn.BeginTransaction(IsolationLevel.Serializable))
+            {
+                using (var cmd = new SqlCommand(LockMovements, cn, tx)) cmd.ExecuteScalar();
+                string name;
+                using (var cmd = new SqlCommand("SELECT nazvanie FROM operacii WHERE kod_operacii=@o", cn, tx))
+                {
+                    cmd.Parameters.AddWithValue("@o", operation);
+                    name = Convert.ToString(cmd.ExecuteScalar());
+                }
+                if (name != "Приход" && name != "Расход")
+                    throw new InvalidOperationException("Корректировка возможна только операциями «Приход» или «Расход».");
+                using (var cmd = new SqlCommand(@"INSERT INTO bazadvizheniya
+                    (kod_tmc,kod_sklada,tab_marka,kod_operacii,data_operacii,kolichestvo)
+                    VALUES (@t,@s,@k,@o,@d,@q)", cn, tx))
+                {
+                    cmd.Parameters.AddWithValue("@t", tmc); cmd.Parameters.AddWithValue("@s", sklad);
+                    cmd.Parameters.AddWithValue("@k", keeper); cmd.Parameters.AddWithValue("@o", operation);
+                    cmd.Parameters.AddWithValue("@d", date.Date);
+                    var p = cmd.Parameters.Add("@q", SqlDbType.Decimal); p.Precision = 18; p.Scale = 3; p.Value = quantity;
+                    cmd.ExecuteNonQuery();
+                }
+                if (name == "Расход")
+                    CheckBalance(cn, tx, tmc, sklad, date,
+                        "После списания недостачи остаток станет отрицательным: более поздние движения расходовали отсутствующий товар. Сначала скорректируйте их");
                 tx.Commit();
             }
         }

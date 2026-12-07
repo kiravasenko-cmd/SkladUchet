@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
@@ -7,7 +7,7 @@ namespace SkladUchet.Forms
     public class RoundedButton : Button
     {
         public int BorderRadius { get; set; } = 10;
-        public Color BorderColor { get; set; } = Color.FromArgb(189, 195, 199);
+        public Color BorderColor { get; set; } = Color.FromArgb(214, 190, 190);
 
         protected override void OnPaint(PaintEventArgs e)
         {

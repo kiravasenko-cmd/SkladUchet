@@ -18,6 +18,23 @@ namespace SkladUchet.Forms
             dtpFrom.Value = DateTime.Today.AddMonths(-1);
             LoadCombos();
             LoadData();
+            ApplyRights();
+        }
+
+        /// <summary>Ограничения по роли: наблюдатель не может регистрировать и удалять движения.</summary>
+        private void ApplyRights()
+        {
+            if (!Session.CanRegisterMovement)
+            {
+                btnAddMovement.Enabled = false;
+                btnAddMovement.Text = "Недоступно";
+                txtQty.Enabled = false;
+            }
+            if (!Session.CanDeleteMovement)
+            {
+                btnDelete.Enabled = false;
+                btnDelete.Text = "Недоступно";
+            }
         }
 
         // Загрузка списков
@@ -79,8 +96,8 @@ namespace SkladUchet.Forms
             foreach (DataGridViewRow row in dgv.Rows)
             {
                 var oper = row.Cells["Операция"].Value?.ToString();
-                if (oper == "Приход") row.Cells["Кол-во"].Style.ForeColor = Color.Green;
-                else if (oper == "Расход") row.Cells["Кол-во"].Style.ForeColor = Color.Red;
+                if (oper == "Приход") row.Cells["Кол-во"].Style.ForeColor = Color.FromArgb(74, 124, 96);
+                else if (oper == "Расход") row.Cells["Кол-во"].Style.ForeColor = Color.FromArgb(160, 68, 68);
             }
             lblCount.Text = $"Найдено записей: {dgv.Rows.Count}";
         }
@@ -188,5 +205,49 @@ namespace SkladUchet.Forms
         }
 
         private void btnRefresh_Click(object sender, EventArgs e) => btnResetFilter_Click(sender, e);
+
+        // --- ВЫГРУЗКА ЖУРНАЛА В CSV ---
+        private void btnExportCsv_Click(object sender, EventArgs e)
+        {
+            if (dgv.Rows.Count == 0)
+            {
+                MessageBox.Show("Нет данных для выгрузки.", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            var table = new DataTable();
+            foreach (DataGridViewColumn column in dgv.Columns)
+            {
+                if (!column.Visible) continue;
+                table.Columns.Add(column.HeaderText);
+            }
+
+            foreach (DataGridViewRow row in dgv.Rows)
+            {
+                var values = new object[table.Columns.Count];
+                int i = 0;
+                foreach (DataGridViewColumn column in dgv.Columns)
+                {
+                    if (!column.Visible) continue;
+                    var value = row.Cells[column.Index].Value;
+                    values[i++] = value is DateTime dt ? dt.ToString("dd.MM.yyyy") : value;
+                }
+                table.Rows.Add(values);
+            }
+
+            using (var sfd = new SaveFileDialog { Filter = "CSV Files|*.csv", FileName = "Журнал_движений_" + DateTime.Now.ToString("ddMMyyyy") })
+            {
+                if (sfd.ShowDialog() != DialogResult.OK) return;
+                try
+                {
+                    ExportService.SaveCsv(table, sfd.FileName);
+                    MessageBox.Show("Файл сохранён: " + sfd.FileName, "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Ошибка выгрузки: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
     }
 }

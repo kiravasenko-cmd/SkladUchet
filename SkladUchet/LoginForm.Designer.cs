@@ -1,4 +1,4 @@
-﻿namespace SkladUchet.Forms
+namespace SkladUchet.Forms
 {
     partial class LoginForm
     {
@@ -11,6 +11,8 @@
         private System.Windows.Forms.TextBox txtParol;
         private System.Windows.Forms.Button btnLogin;
         private System.Windows.Forms.Button btnExit;
+        private System.Windows.Forms.CheckBox chkShowPassword;
+        private System.Windows.Forms.Label lblHint;
 
         protected override void Dispose(bool disposing)
         {
@@ -28,6 +30,8 @@
             this.txtParol = new System.Windows.Forms.TextBox();
             this.btnLogin = new System.Windows.Forms.Button();
             this.btnExit = new System.Windows.Forms.Button();
+            this.chkShowPassword = new System.Windows.Forms.CheckBox();
+            this.lblHint = new System.Windows.Forms.Label();
             this.SuspendLayout();
             // 
             // lblLogin
@@ -51,7 +55,7 @@
             // lblError
             // 
             this.lblError.AutoSize = true;
-            this.lblError.ForeColor = System.Drawing.Color.Red;
+            this.lblError.ForeColor = System.Drawing.Color.FromArgb(160, 68, 68);
             this.lblError.Location = new System.Drawing.Point(40, 115);
             this.lblError.Name = "lblError";
             this.lblError.Size = new System.Drawing.Size(0, 16);
@@ -83,6 +87,28 @@
             this.btnLogin.UseVisualStyleBackColor = true;
             this.btnLogin.Click += new System.EventHandler(this.btnLogin_Click);
             // 
+            // chkShowPassword
+            //
+            this.chkShowPassword.AutoSize = true;
+            this.chkShowPassword.Location = new System.Drawing.Point(110, 128);
+            this.chkShowPassword.Name = "chkShowPassword";
+            this.chkShowPassword.TabIndex = 7;
+            this.chkShowPassword.Text = "Показать пароль";
+            this.chkShowPassword.UseVisualStyleBackColor = true;
+            this.chkShowPassword.CheckedChanged += new System.EventHandler(this.chkShowPassword_CheckedChanged);
+
+            //
+            // lblHint
+            //
+            this.lblHint.AutoSize = true;
+            this.lblHint.ForeColor = System.Drawing.Color.FromArgb(138, 116, 118);
+            this.lblHint.Location = new System.Drawing.Point(40, 185);
+            this.lblHint.Name = "lblHint";
+            this.lblHint.TabIndex = 8;
+            this.lblHint.Text = "Демонстрационные учётные записи: admin / admin, klad / klad, nabl / nabl";
+            this.lblHint.Visible = false;
+
+            //
             // btnExit
             // 
             this.btnExit.DialogResult = System.Windows.Forms.DialogResult.Cancel;
@@ -98,7 +124,7 @@
             // 
             this.AcceptButton = this.btnLogin;
             this.CancelButton = this.btnExit;
-            this.ClientSize = new System.Drawing.Size(340, 220);
+            this.ClientSize = new System.Drawing.Size(430, 215);
             this.Controls.Add(this.lblLogin);
             this.Controls.Add(this.txtLogin);
             this.Controls.Add(this.lblParol);
@@ -106,6 +132,8 @@
             this.Controls.Add(this.lblError);
             this.Controls.Add(this.btnLogin);
             this.Controls.Add(this.btnExit);
+            this.Controls.Add(this.chkShowPassword);
+            this.Controls.Add(this.lblHint);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
             this.Name = "LoginForm";

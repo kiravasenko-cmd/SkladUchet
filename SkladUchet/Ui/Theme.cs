@@ -5,27 +5,47 @@ using SkladUchet.Forms;
 namespace SkladUchet.Ui
 {
     /// <summary>
-    /// Единая палитра и стили приложения «Складской учёт».
-    /// Все формы используют Theme вместо разрозненных цветов из Designer.
+    /// Единая палитра приложения «Складской учёт».
+    /// Палитра построена на приглушённых красных тонах: глубокий винный,
+    /// пыльно-розовый и терракотовый. Цвета не чистые и не яркие —
+    /// фон и панели остаются мягкими, поэтому текст читается без усталости.
     /// </summary>
     public static class Theme
     {
-        // --- Палитра ---
-        public static readonly Color Primary = Color.FromArgb(44, 62, 80);      // тёмно-сине-серый
-        public static readonly Color PrimaryDark = Color.FromArgb(33, 47, 61);
-        public static readonly Color Accent = Color.FromArgb(22, 160, 133);     // бирюзовый — основные действия
-        public static readonly Color AccentDark = Color.FromArgb(18, 130, 109);
-        public static readonly Color Blue = Color.FromArgb(41, 128, 185);
-        public static readonly Color Orange = Color.FromArgb(230, 126, 34);
-        public static readonly Color Danger = Color.FromArgb(192, 57, 43);
-        public static readonly Color Success = Color.FromArgb(39, 174, 96);
-        public static readonly Color Background = Color.FromArgb(236, 240, 241);
+        // --- Основные цвета ---
+        /// <summary>Глубокий винный — шапки окон, заголовки таблиц.</summary>
+        public static readonly Color Primary = Color.FromArgb(94, 43, 52);
+        /// <summary>Ещё более тёмный винный — нижняя граница шапок.</summary>
+        public static readonly Color PrimaryDark = Color.FromArgb(72, 32, 39);
+        /// <summary>Пыльно-розовый — основные действия.</summary>
+        public static readonly Color Accent = Color.FromArgb(155, 76, 84);
+        /// <summary>Тёмный оттенок пыльно-розового — наведение и рамки.</summary>
+        public static readonly Color AccentDark = Color.FromArgb(126, 60, 68);
+        /// <summary>Слива — дополнительные карточки и акценты.</summary>
+        public static readonly Color Plum = Color.FromArgb(108, 76, 106);
+        /// <summary>Тёплая охра — предупреждения и третьи карточки.</summary>
+        public static readonly Color Amber = Color.FromArgb(176, 128, 78);
+        /// <summary>Мягкий шалфейный — приход, успешные действия.</summary>
+        public static readonly Color Success = Color.FromArgb(74, 124, 96);
+        /// <summary>Приглушённый кирпичный — расход, опасные действия.</summary>
+        public static readonly Color Danger = Color.FromArgb(160, 68, 68);
+
+        // --- Фоны и текст ---
+        /// <summary>Тёплый светлый фон приложения.</summary>
+        public static readonly Color Background = Color.FromArgb(247, 243, 242);
+        /// <summary>Фон карточек и панелей.</summary>
         public static readonly Color CardBackground = Color.White;
-        public static readonly Color TextDark = Color.FromArgb(44, 62, 80);
-        public static readonly Color TextMuted = Color.FromArgb(127, 140, 141);
-        public static readonly Color GridHeader = Color.FromArgb(44, 62, 80);
-        public static readonly Color GridAltRow = Color.FromArgb(242, 246, 248);
-        public static readonly Color GridSelection = Color.FromArgb(41, 128, 185);
+        /// <summary>Фон вложенных панелей (фильтры, подсказки).</summary>
+        public static readonly Color Surface = Color.FromArgb(243, 236, 236);
+        /// <summary>Основной текст — тёплый тёмный.</summary>
+        public static readonly Color TextDark = Color.FromArgb(58, 45, 46);
+        /// <summary>Второстепенный текст.</summary>
+        public static readonly Color TextMuted = Color.FromArgb(138, 116, 118);
+
+        // --- Таблицы ---
+        public static readonly Color GridHeader = Primary;
+        public static readonly Color GridAltRow = Color.FromArgb(250, 244, 244);
+        public static readonly Color GridSelection = Accent;
 
         public static readonly Font TitleFont = new Font("Segoe UI", 16F, FontStyle.Bold);
         public static readonly Font SubtitleFont = new Font("Segoe UI", 10F);
@@ -34,7 +54,7 @@ namespace SkladUchet.Ui
         public static readonly Font CardValueFont = new Font("Segoe UI", 18F, FontStyle.Bold);
         public static readonly Font CardTitleFont = new Font("Segoe UI", 9F, FontStyle.Bold);
 
-        /// <summary>Цвет для операции: Приход — зелёный, Расход — красный.</summary>
+        /// <summary>Цвет для операции: Приход — шалфейный, Расход — кирпичный.</summary>
         public static Color ForOperation(string operation)
         {
             if (operation == "Приход") return Success;
@@ -59,7 +79,6 @@ namespace SkladUchet.Ui
             button.UseVisualStyleBackColor = false;
             button.BackColor = backColor;
             button.ForeColor = Color.White;
-            button.Font = BodyBold;
             button.FlatStyle = FlatStyle.Flat;
             button.FlatAppearance.BorderSize = 0;
             button.Cursor = Cursors.Hand;
@@ -82,7 +101,7 @@ namespace SkladUchet.Ui
             var b = new RoundedButton();
             b.Text = text;
             b.Size = new Size(130, 32);
-            StyleButton(b, Color.FromArgb(236, 240, 241));
+            StyleButton(b, Surface);
             b.ForeColor = TextDark;
             return b;
         }

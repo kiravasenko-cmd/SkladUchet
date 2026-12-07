@@ -97,8 +97,12 @@
   <ItemGroup>
     <Compile Include="Data\Db.cs" />
     <Compile Include="Data\StockService.cs" />
+    <Compile Include="Data\Session.cs" />
+    <Compile Include="Data\ExportService.cs" />
     <Compile Include="Ui\Theme.cs" />
+    <Compile Include="Ui\BarChart.cs" />
     <Compile Include="Forms\StockForm.cs" />
+    <Compile Include="Forms\InventoryForm.cs" />
     <Compile Include="Forms\KladovshikForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -197,6 +201,7 @@
     <Content Include="Images\1.png" />
     <Content Include="Images\2.png" />
     <Content Include="Sql\TDatabase.sql" />
+    <Content Include="Sql\DemoData.sql" />
   </ItemGroup>
   <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

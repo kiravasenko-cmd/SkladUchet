@@ -52,7 +52,7 @@ namespace SkladUchet.Forms
             this.topPanel.SuspendLayout();
             this.SuspendLayout();
 
-            this.topPanel.BackColor = System.Drawing.Color.FromArgb(44, 62, 80);
+            this.topPanel.BackColor = System.Drawing.Color.FromArgb(94, 43, 52);
             this.topPanel.Dock = System.Windows.Forms.DockStyle.Top;
             this.topPanel.Height = 140;
             this.topPanel.Padding = new System.Windows.Forms.Padding(15, 10, 15, 10);
@@ -117,11 +117,11 @@ namespace SkladUchet.Forms
             this.txtFilterValueTo.TextChanged += new System.EventHandler(this.txtFilterValue_TextChanged);
             this.txtFilterValueTo.Visible = false;
 
-            this.btnResetFilter.BackColor = System.Drawing.Color.FromArgb(245, 245, 245);
+            this.btnResetFilter.BackColor = System.Drawing.Color.FromArgb(243, 236, 236);
             this.btnResetFilter.FlatAppearance.BorderSize = 0;
             this.btnResetFilter.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnResetFilter.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.btnResetFilter.ForeColor = System.Drawing.Color.FromArgb(80, 80, 80);
+            this.btnResetFilter.ForeColor = System.Drawing.Color.FromArgb(58, 45, 46);
             this.btnResetFilter.Location = new System.Drawing.Point(760, 58);
             this.btnResetFilter.Size = new System.Drawing.Size(100, 27);
             this.btnResetFilter.Text = "Сбросить";
@@ -129,11 +129,11 @@ namespace SkladUchet.Forms
             this.btnResetFilter.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnResetFilter.Click += new System.EventHandler(this.btnResetFilter_Click);
 
-            this.btnAdd.BackColor = System.Drawing.Color.FromArgb(245, 245, 245);
+            this.btnAdd.BackColor = System.Drawing.Color.FromArgb(243, 236, 236);
             this.btnAdd.FlatAppearance.BorderSize = 0;
             this.btnAdd.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnAdd.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.btnAdd.ForeColor = System.Drawing.Color.FromArgb(80, 80, 80);
+            this.btnAdd.ForeColor = System.Drawing.Color.FromArgb(58, 45, 46);
             this.btnAdd.Location = new System.Drawing.Point(15, 95);
             this.btnAdd.Size = new System.Drawing.Size(120, 27);
             this.btnAdd.Text = "Добавить";
@@ -141,11 +141,11 @@ namespace SkladUchet.Forms
             this.btnAdd.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnAdd.Click += new System.EventHandler(this.btnAdd_Click);
 
-            this.btnDelete.BackColor = System.Drawing.Color.FromArgb(245, 245, 245);
+            this.btnDelete.BackColor = System.Drawing.Color.FromArgb(243, 236, 236);
             this.btnDelete.FlatAppearance.BorderSize = 0;
             this.btnDelete.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnDelete.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.btnDelete.ForeColor = System.Drawing.Color.FromArgb(80, 80, 80);
+            this.btnDelete.ForeColor = System.Drawing.Color.FromArgb(58, 45, 46);
             this.btnDelete.Location = new System.Drawing.Point(145, 95);
             this.btnDelete.Size = new System.Drawing.Size(120, 27);
             this.btnDelete.Text = "Удалить";
@@ -153,11 +153,11 @@ namespace SkladUchet.Forms
             this.btnDelete.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnDelete.Click += new System.EventHandler(this.btnDelete_Click);
 
-            this.btnRefresh.BackColor = System.Drawing.Color.FromArgb(245, 245, 245);
+            this.btnRefresh.BackColor = System.Drawing.Color.FromArgb(243, 236, 236);
             this.btnRefresh.FlatAppearance.BorderSize = 0;
             this.btnRefresh.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnRefresh.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.btnRefresh.ForeColor = System.Drawing.Color.FromArgb(80, 80, 80);
+            this.btnRefresh.ForeColor = System.Drawing.Color.FromArgb(58, 45, 46);
             this.btnRefresh.Location = new System.Drawing.Point(275, 95);
             this.btnRefresh.Size = new System.Drawing.Size(120, 27);
             this.btnRefresh.Text = "Обновить";
@@ -165,11 +165,11 @@ namespace SkladUchet.Forms
             this.btnRefresh.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnRefresh.Click += new System.EventHandler(this.btnRefresh_Click);
 
-            this.btnSortInfo.BackColor = System.Drawing.Color.FromArgb(245, 245, 245);
+            this.btnSortInfo.BackColor = System.Drawing.Color.FromArgb(243, 236, 236);
             this.btnSortInfo.FlatAppearance.BorderSize = 0;
             this.btnSortInfo.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSortInfo.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.btnSortInfo.ForeColor = System.Drawing.Color.FromArgb(80, 80, 80);
+            this.btnSortInfo.ForeColor = System.Drawing.Color.FromArgb(58, 45, 46);
             this.btnSortInfo.Location = new System.Drawing.Point(405, 95);
             this.btnSortInfo.Size = new System.Drawing.Size(120, 27);
             this.btnSortInfo.Text = "Сортировка";
@@ -181,11 +181,11 @@ namespace SkladUchet.Forms
             this.dgv.AllowUserToDeleteRows = false;
             this.dgv.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.dgv.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgv.BackgroundColor = System.Drawing.Color.FromArgb(240, 240, 240);
+            this.dgv.BackgroundColor = System.Drawing.Color.FromArgb(250, 246, 246);
             this.dgv.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.dgv.ColumnHeadersHeight = 40;
             this.dgv.EnableHeadersVisualStyles = false;
-            this.dgv.ColumnHeadersDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(44, 62, 80);
+            this.dgv.ColumnHeadersDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(94, 43, 52);
             this.dgv.ColumnHeadersDefaultCellStyle.ForeColor = System.Drawing.Color.White;
             this.dgv.ColumnHeadersDefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.dgv.ColumnHeadersDefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;

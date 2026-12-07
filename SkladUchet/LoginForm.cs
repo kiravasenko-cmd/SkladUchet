@@ -17,6 +17,7 @@ namespace SkladUchet.Forms
             Font = SkladUchet.Ui.Theme.BodyFont;
             SkladUchet.Ui.Theme.StyleButton(btnLogin, SkladUchet.Ui.Theme.Accent);
             SkladUchet.Ui.Theme.StyleButton(btnExit, SkladUchet.Ui.Theme.Primary);
+            lblHint.Visible = true;
         }
 
         // ---------- Вход ----------
@@ -52,6 +53,22 @@ namespace SkladUchet.Forms
             catch (Exception ex)
             {
                 MessageBox.Show("Не удалось подключиться к базе данных. Проверьте строку подключения в App.config.\n" + ex.Message, "Ошибка подключения", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // Показ и сокрытие пароля
+        private void chkShowPassword_CheckedChanged(object sender, EventArgs e)
+        {
+            // PasswordChar = '\0' означает обычный текст без маскирования.
+            if (chkShowPassword.Checked)
+            {
+                txtParol.UseSystemPasswordChar = false;
+                txtParol.PasswordChar = '\0';
+            }
+            else
+            {
+                txtParol.UseSystemPasswordChar = false;
+                txtParol.PasswordChar = '\u25CF';
             }
         }
 
