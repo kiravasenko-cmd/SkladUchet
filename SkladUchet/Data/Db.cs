@@ -9,8 +9,39 @@ namespace SkladUchet.Data
 {
     public static class Db
     {
-        public static string ConnectionString =>
-            ConfigurationManager.ConnectionStrings["SkladUchetCS"].ConnectionString;
+        // Строка подключения из App.config. Она же используется, если
+        // подготовка базы не нашла доступного сервера.
+        public static string ConfiguredConnectionString
+        {
+            get
+            {
+                var entry = ConfigurationManager.ConnectionStrings["SkladUchetCS"];
+                return entry == null ? string.Empty : entry.ConnectionString;
+            }
+        }
+
+        // Фактически используемая строка подключения. После подготовки базы
+        // сюда попадает найденный рабочий экземпляр SQL Server.
+        private static string _connectionString;
+
+        public static string ConnectionString
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(_connectionString))
+                    _connectionString = ConfiguredConnectionString;
+                return _connectionString;
+            }
+        }
+
+        /// <summary>
+        /// Запоминает строку подключения, найденную при подготовке базы.
+        /// </summary>
+        public static void UseConnectionString(string connectionString)
+        {
+            if (!string.IsNullOrEmpty(connectionString))
+                _connectionString = connectionString;
+        }
 
         // ---------- Подключение ----------
         public static SqlConnection Open()

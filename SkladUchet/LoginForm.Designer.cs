@@ -13,6 +13,7 @@ namespace SkladUchet.Forms
         private System.Windows.Forms.Button btnExit;
         private System.Windows.Forms.CheckBox chkShowPassword;
         private System.Windows.Forms.Label lblHint;
+        private System.Windows.Forms.Label lblDb;
 
         protected override void Dispose(bool disposing)
         {
@@ -32,6 +33,7 @@ namespace SkladUchet.Forms
             this.btnExit = new System.Windows.Forms.Button();
             this.chkShowPassword = new System.Windows.Forms.CheckBox();
             this.lblHint = new System.Windows.Forms.Label();
+            this.lblDb = new System.Windows.Forms.Label();
             this.SuspendLayout();
             // 
             // lblLogin
@@ -109,8 +111,19 @@ namespace SkladUchet.Forms
             this.lblHint.Visible = false;
 
             //
+            // lblDb
+            //
+            this.lblDb.AutoSize = true;
+            this.lblDb.ForeColor = System.Drawing.Color.FromArgb(120, 100, 102);
+            this.lblDb.Location = new System.Drawing.Point(40, 205);
+            this.lblDb.Name = "lblDb";
+            this.lblDb.Size = new System.Drawing.Size(0, 16);
+            this.lblDb.TabIndex = 9;
+            this.lblDb.Visible = false;
+
+            //
             // btnExit
-            // 
+            //
             this.btnExit.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.btnExit.Location = new System.Drawing.Point(205, 150);
             this.btnExit.Name = "btnExit";
@@ -124,7 +137,7 @@ namespace SkladUchet.Forms
             // 
             this.AcceptButton = this.btnLogin;
             this.CancelButton = this.btnExit;
-            this.ClientSize = new System.Drawing.Size(430, 215);
+            this.ClientSize = new System.Drawing.Size(600, 235);
             this.Controls.Add(this.lblLogin);
             this.Controls.Add(this.txtLogin);
             this.Controls.Add(this.lblParol);
@@ -134,6 +147,7 @@ namespace SkladUchet.Forms
             this.Controls.Add(this.btnExit);
             this.Controls.Add(this.chkShowPassword);
             this.Controls.Add(this.lblHint);
+            this.Controls.Add(this.lblDb);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
             this.Name = "LoginForm";

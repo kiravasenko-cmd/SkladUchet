@@ -18,6 +18,15 @@ namespace SkladUchet.Forms
             SkladUchet.Ui.Theme.StyleButton(btnLogin, SkladUchet.Ui.Theme.Accent);
             SkladUchet.Ui.Theme.StyleButton(btnExit, SkladUchet.Ui.Theme.Primary);
             lblHint.Visible = true;
+
+            // Показываем, к какой базе подключилась программа: так пользователю
+            // видно, что база находится на SQL Server, а не «внутри программы».
+            var init = DbBootstrap.LastResult;
+            if (init != null && init.Success)
+            {
+                lblDb.Text = "База данных: " + init.Catalog + " @ " + init.Server;
+                lblDb.Visible = true;
+            }
         }
 
         // ---------- Вход ----------
