@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
@@ -53,7 +53,7 @@ namespace SkladUchet.Forms
             this.SuspendLayout();
 
             // topPanel
-            this.topPanel.BackColor = System.Drawing.Color.FromArgb(149, 125, 173);
+            this.topPanel.BackColor = System.Drawing.Color.FromArgb(44, 62, 80);
             this.topPanel.Dock = System.Windows.Forms.DockStyle.Top;
             this.topPanel.Height = 140;
             this.topPanel.Padding = new System.Windows.Forms.Padding(15, 10, 15, 10);
@@ -200,7 +200,7 @@ namespace SkladUchet.Forms
             this.dgv.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.dgv.ColumnHeadersHeight = 40;
             this.dgv.EnableHeadersVisualStyles = false;
-            this.dgv.ColumnHeadersDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(149, 125, 173);
+            this.dgv.ColumnHeadersDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(44, 62, 80);
             this.dgv.ColumnHeadersDefaultCellStyle.ForeColor = System.Drawing.Color.White;
             this.dgv.ColumnHeadersDefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.dgv.ColumnHeadersDefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;

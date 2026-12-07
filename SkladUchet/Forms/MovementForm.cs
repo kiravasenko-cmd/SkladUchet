@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
@@ -13,6 +13,9 @@ namespace SkladUchet.Forms
         public MovementForm()
         {
             InitializeComponent();
+            SkladUchet.Ui.Theme.StyleGrid(dgv);
+            MinimumSize = new Size(1010, 590);
+            dtpFrom.Value = DateTime.Today.AddMonths(-1);
             LoadCombos();
             LoadData();
         }
@@ -33,20 +36,20 @@ namespace SkladUchet.Forms
             var dtOper = Db.Query("SELECT kod_operacii, nazvanie FROM operacii ORDER BY nazvanie");
             cbOper.DataSource = dtOper; cbOper.DisplayMember = "nazvanie"; cbOper.ValueMember = "kod_operacii";
 
-            // --- Для фильтров (добавляем "Все") ---
-            var dtFilterTmc = dtTmc.Copy(); dtFilterTmc.Rows.InsertAt(dtFilterTmc.NewRow(), 0);
+            // Для фильтров отсутствие выбора означает «все».
+            var dtFilterTmc = dtTmc.Copy();
             cbFilterTmc.DataSource = dtFilterTmc; cbFilterTmc.DisplayMember = "naimenovanie"; cbFilterTmc.ValueMember = "kod_tmc";
             cbFilterTmc.SelectedIndex = -1;
 
-            var dtFilterSklad = dtSklad.Copy(); dtFilterSklad.Rows.InsertAt(dtFilterSklad.NewRow(), 0);
+            var dtFilterSklad = dtSklad.Copy();
             cbFilterSklad.DataSource = dtFilterSklad; cbFilterSklad.DisplayMember = "nazvanie"; cbFilterSklad.ValueMember = "kod_sklada";
             cbFilterSklad.SelectedIndex = -1;
 
-            var dtFilterKlad = dtKlad.Copy(); dtFilterKlad.Rows.InsertAt(dtFilterKlad.NewRow(), 0);
+            var dtFilterKlad = dtKlad.Copy();
             cbFilterKlad.DataSource = dtFilterKlad; cbFilterKlad.DisplayMember = "fio"; cbFilterKlad.ValueMember = "tab_marka";
             cbFilterKlad.SelectedIndex = -1;
 
-            var dtFilterOper = dtOper.Copy(); dtFilterOper.Rows.InsertAt(dtFilterOper.NewRow(), 0);
+            var dtFilterOper = dtOper.Copy();
             cbFilterOper.DataSource = dtFilterOper; cbFilterOper.DisplayMember = "nazvanie"; cbFilterOper.ValueMember = "kod_operacii";
             cbFilterOper.SelectedIndex = -1;
         }
@@ -100,27 +103,18 @@ namespace SkladUchet.Forms
             }
 
             string qtyStr = txtQty.Text.Trim().Replace(',', '.');
-            if (!decimal.TryParse(qtyStr, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal qty) || qty <= 0)
+            if (!decimal.TryParse(qtyStr, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal qty) || qty <= 0 || qty > 999999999999999.999m || decimal.Round(qty, 3) != qty)
             {
-                MessageBox.Show("Введите корректное количество (больше 0).", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Введите количество больше 0, не более 15 цифр до и 3 цифр после запятой.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             try
             {
-                var sql = "INSERT INTO bazadvizheniya (kod_tmc, kod_sklada, tab_marka, kod_operacii, data_operacii, kolichestvo) " +
-                          "VALUES (@t, @s, @k, @o, @d, @q)";
+                StockService.Add(Convert.ToInt32(cbTmc.SelectedValue), Convert.ToInt32(cbSklad.SelectedValue),
+                    Convert.ToString(cbKlad.SelectedValue), Convert.ToInt32(cbOper.SelectedValue), dtpDate.Value.Date, qty);
 
-                Db.Execute(sql,
-                    new SqlParameter("@t", cbTmc.SelectedValue),
-                    new SqlParameter("@s", cbSklad.SelectedValue),
-                    new SqlParameter("@k", cbKlad.SelectedValue),
-                    new SqlParameter("@o", cbOper.SelectedValue),
-                    new SqlParameter("@d", dtpDate.Value.Date),
-                    new SqlParameter("@q", qty)
-                );
-
-                LoadData();
+                btnResetFilter_Click(sender, e);
                 txtQty.Text = "1";
             }
             catch (Exception ex) { MessageBox.Show("Ошибка сохранения: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error); }
@@ -149,18 +143,18 @@ namespace SkladUchet.Forms
 
             var prms = new System.Collections.Generic.List<SqlParameter>();
             prms.Add(new SqlParameter("@from", dtpFrom.Value.Date));
-            prms.Add(new SqlParameter("@to", dtpTo.Value.Date.AddDays(1).AddSeconds(-1))); // До конца дня
+            prms.Add(new SqlParameter("@to", dtpTo.Value.Date)); // Поле в базе имеет тип DATE
 
-            if (cbFilterTmc.SelectedValue != null && cbFilterTmc.SelectedIndex > -1)
+            if (cbFilterTmc.SelectedValue != null && cbFilterTmc.SelectedValue != DBNull.Value)
             { sql += " AND b.kod_tmc = @ftmc"; prms.Add(new SqlParameter("@ftmc", cbFilterTmc.SelectedValue)); }
 
-            if (cbFilterSklad.SelectedValue != null && cbFilterSklad.SelectedIndex > -1)
+            if (cbFilterSklad.SelectedValue != null && cbFilterSklad.SelectedValue != DBNull.Value)
             { sql += " AND b.kod_sklada = @fskl"; prms.Add(new SqlParameter("@fskl", cbFilterSklad.SelectedValue)); }
 
-            if (cbFilterKlad.SelectedValue != null && cbFilterKlad.SelectedIndex > -1)
+            if (cbFilterKlad.SelectedValue != null && cbFilterKlad.SelectedValue != DBNull.Value)
             { sql += " AND b.tab_marka = @fklad"; prms.Add(new SqlParameter("@fklad", cbFilterKlad.SelectedValue)); }
 
-            if (cbFilterOper.SelectedValue != null && cbFilterOper.SelectedIndex > -1)
+            if (cbFilterOper.SelectedValue != null && cbFilterOper.SelectedValue != DBNull.Value)
             { sql += " AND b.kod_operacii = @foper"; prms.Add(new SqlParameter("@foper", cbFilterOper.SelectedValue)); }
 
             sql += " ORDER BY b.data_operacii DESC, b.id DESC";
@@ -170,6 +164,8 @@ namespace SkladUchet.Forms
 
         private void btnResetFilter_Click(object sender, EventArgs e)
         {
+            cbFilterTmc.SelectedIndex = cbFilterSklad.SelectedIndex = cbFilterKlad.SelectedIndex = cbFilterOper.SelectedIndex = -1;
+            dtpFrom.Value = DateTime.Today.AddMonths(-1); dtpTo.Value = DateTime.Today;
             LoadData();
         }
 
@@ -185,12 +181,12 @@ namespace SkladUchet.Forms
 
             try
             {
-                Db.Execute("DELETE FROM bazadvizheniya WHERE id=@id", new SqlParameter("@id", id));
-                LoadData();
+                StockService.Delete(Convert.ToInt32(id));
+                btnResetFilter_Click(sender, e);
             }
             catch (Exception ex) { MessageBox.Show("Ошибка удаления: " + ex.Message); }
         }
 
-        private void btnRefresh_Click(object sender, EventArgs e) => LoadData();
+        private void btnRefresh_Click(object sender, EventArgs e) => btnResetFilter_Click(sender, e);
     }
 }

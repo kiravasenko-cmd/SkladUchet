@@ -96,6 +96,9 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Data\Db.cs" />
+    <Compile Include="Data\StockService.cs" />
+    <Compile Include="Ui\Theme.cs" />
+    <Compile Include="Forms\StockForm.cs" />
     <Compile Include="Forms\KladovshikForm.cs">
       <SubType>Form</SubType>
     </Compile>

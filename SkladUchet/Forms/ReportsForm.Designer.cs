@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace SkladUchet.Forms
@@ -51,7 +51,7 @@ namespace SkladUchet.Forms
             this.SuspendLayout();
 
             // topPanel
-            this.topPanel.BackColor = System.Drawing.Color.FromArgb(149, 125, 173);
+            this.topPanel.BackColor = System.Drawing.Color.FromArgb(44, 62, 80);
             this.topPanel.Dock = System.Windows.Forms.DockStyle.Top;
             this.topPanel.Height = 120;
             this.topPanel.Padding = new System.Windows.Forms.Padding(15, 10, 15, 10);
@@ -118,7 +118,7 @@ namespace SkladUchet.Forms
             this.dgvReport.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.dgvReport.ColumnHeadersHeight = 40;
             this.dgvReport.EnableHeadersVisualStyles = false;
-            this.dgvReport.ColumnHeadersDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(149, 125, 173);
+            this.dgvReport.ColumnHeadersDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(44, 62, 80);
             this.dgvReport.ColumnHeadersDefaultCellStyle.ForeColor = System.Drawing.Color.White;
             this.dgvReport.ColumnHeadersDefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.dgvReport.DefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 10F);

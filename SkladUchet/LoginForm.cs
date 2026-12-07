@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows.Forms;
 using SkladUchet.Data;
 
@@ -13,8 +13,10 @@ namespace SkladUchet.Forms
         {
             InitializeComponent();
 
-            this.BackgroundImage = System.Drawing.Image.FromFile("1.png");
-            this.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+            BackColor = SkladUchet.Ui.Theme.Background;
+            Font = SkladUchet.Ui.Theme.BodyFont;
+            SkladUchet.Ui.Theme.StyleButton(btnLogin, SkladUchet.Ui.Theme.Accent);
+            SkladUchet.Ui.Theme.StyleButton(btnExit, SkladUchet.Ui.Theme.Primary);
         }
 
         // ---------- Вход ----------
@@ -31,6 +33,8 @@ namespace SkladUchet.Forms
                 return;
             }
 
+            try
+            {
             if (Db.Login(login, parol, out string rol))
             {
                 UserRole = rol;
@@ -43,6 +47,11 @@ namespace SkladUchet.Forms
                 ShowError("Неверный логин или пароль.");
                 txtParol.Clear();
                 txtParol.Focus();
+            }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Не удалось подключиться к базе данных. Проверьте строку подключения в App.config.\n" + ex.Message, "Ошибка подключения", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 

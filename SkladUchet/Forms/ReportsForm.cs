@@ -1,4 +1,4 @@
-﻿using ClosedXML.Excel; // Потребуется установить через NuGet
+using ClosedXML.Excel; // Потребуется установить через NuGet
 using SkladUchet.Data;
 using System;
 using System.Data;
@@ -15,10 +15,12 @@ namespace SkladUchet.Forms
     {
         private DataTable _currentReport;
         private string _currentReportTitle;
+        private DateTime _reportFrom, _reportTo;
 
         public ReportsForm()
         {
             InitializeComponent();
+            SkladUchet.Ui.Theme.StyleGrid(dgvReport);
             dtpFrom.Value = DateTime.Today.AddMonths(-1); // По умолчанию за последний месяц
             dtpTo.Value = DateTime.Today;
         }
@@ -32,9 +34,10 @@ namespace SkladUchet.Forms
                 return;
             }
 
+            string previousTitle = _currentReportTitle;
             string sql = "";
             DateTime from = dtpFrom.Value.Date;
-            DateTime to = dtpTo.Value.Date.AddDays(1).AddSeconds(-1);
+            DateTime to = dtpTo.Value.Date; // data_operacii имеет тип DATE
 
             int reportType = cbReportType.SelectedIndex;
 
@@ -74,21 +77,20 @@ namespace SkladUchet.Forms
             else // ОСВ (ДВИЖЕНИЕ)
             {
                 _currentReportTitle = "Оборотно-сальдовая ведомость (Движение)";
-                // Группируем по складу и ТМЦ
+                // Входящий остаток включает историю до начала периода.
                 sql = @"
-                    SELECT s.kod_sklada AS [Код склада], 
-                           s.nazvanie AS [Название склада], 
-                           t.kod_tmc AS [Код ТМЦ], 
-                           t.naimenovanie AS [Наименование ТМЦ], 
-                           ISNULL(SUM(CASE WHEN o.nazvanie = N'Приход' THEN b.kolichestvo ELSE 0 END), 0) AS [Приход],
-                           ISNULL(SUM(CASE WHEN o.nazvanie = N'Расход' THEN b.kolichestvo ELSE 0 END), 0) AS [Расход],
-                           ISNULL(SUM(CASE WHEN o.nazvanie = N'Приход' THEN b.kolichestvo ELSE 0 END), 0) - 
-                           ISNULL(SUM(CASE WHEN o.nazvanie = N'Расход' THEN b.kolichestvo ELSE 0 END), 0) AS [Остаток]
+                    SELECT s.kod_sklada AS [Код склада], s.nazvanie AS [Название склада],
+                           t.kod_tmc AS [Код ТМЦ], t.naimenovanie AS [Наименование ТМЦ],
+                           SUM(CASE WHEN b.data_operacii < @from THEN
+                               CASE WHEN o.nazvanie=N'Приход' THEN b.kolichestvo WHEN o.nazvanie=N'Расход' THEN -b.kolichestvo ELSE 0 END ELSE 0 END) AS [Начальный остаток],
+                           SUM(CASE WHEN b.data_operacii >= @from AND o.nazvanie=N'Приход' THEN b.kolichestvo ELSE 0 END) AS [Приход],
+                           SUM(CASE WHEN b.data_operacii >= @from AND o.nazvanie=N'Расход' THEN b.kolichestvo ELSE 0 END) AS [Расход],
+                           SUM(CASE WHEN o.nazvanie=N'Приход' THEN b.kolichestvo WHEN o.nazvanie=N'Расход' THEN -b.kolichestvo ELSE 0 END) AS [Конечный остаток]
                     FROM bazadvizheniya b
                     JOIN tovary t ON b.kod_tmc = t.kod_tmc
                     JOIN sklad s ON b.kod_sklada = s.kod_sklada
                     JOIN operacii o ON b.kod_operacii = o.kod_operacii
-                    WHERE b.data_operacii >= @from AND b.data_operacii <= @to
+                    WHERE b.data_operacii <= @to
                     GROUP BY s.kod_sklada, s.nazvanie, t.kod_tmc, t.naimenovanie
                     ORDER BY s.nazvanie, t.naimenovanie";
             }
@@ -99,6 +101,7 @@ namespace SkladUchet.Forms
                     new SqlParameter("@from", from),
                     new SqlParameter("@to", to));
 
+                _reportFrom = from; _reportTo = dtpTo.Value.Date;
                 dgvReport.DataSource = _currentReport;
 
                 if (reportType == 0 || reportType == 1)
@@ -122,6 +125,7 @@ namespace SkladUchet.Forms
             }
             catch (Exception ex)
             {
+                _currentReportTitle = previousTitle;
                 MessageBox.Show("Ошибка формирования отчета: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -147,7 +151,7 @@ namespace SkladUchet.Forms
                     var titleParagraph = document.InsertParagraph(_currentReportTitle);
                     titleParagraph.Font("Arial").FontSize(16).Bold().Alignment = Xceed.Document.NET.Alignment.center;
 
-                    var dateParagraph = document.InsertParagraph($"Период: с {dtpFrom.Value.ToShortDateString()} по {dtpTo.Value.ToShortDateString()}");
+                    var dateParagraph = document.InsertParagraph($"Период: с {_reportFrom.ToShortDateString()} по {_reportTo.ToShortDateString()}");
                     dateParagraph.Font("Arial").FontSize(12).Alignment = Xceed.Document.NET.Alignment.center;
                     document.InsertParagraph(); // Пустая строка
 
@@ -207,7 +211,7 @@ namespace SkladUchet.Forms
             // Заголовок
             g.DrawString(_currentReportTitle, fontTitle, Brushes.Black, 50, y);
             y += 30;
-            g.DrawString($"Период: с {dtpFrom.Value.ToShortDateString()} по {dtpTo.Value.ToShortDateString()}", fontBody, Brushes.Black, 50, y);
+            g.DrawString($"Период: с {_reportFrom.ToShortDateString()} по {_reportTo.ToShortDateString()}", fontBody, Brushes.Black, 50, y);
             y += 30;
 
             // Шапка таблицы
@@ -267,7 +271,7 @@ namespace SkladUchet.Forms
                             worksheet.Cell(1, 1).Style.Font.Bold = true;
                             worksheet.Cell(1, 1).Style.Font.FontSize = 14;
 
-                            worksheet.Cell(2, 1).Value = $"Период: {dtpFrom.Value.ToShortDateString()} - {dtpTo.Value.ToShortDateString()}";
+                            worksheet.Cell(2, 1).Value = $"Период: {_reportFrom.ToShortDateString()} - {_reportTo.ToShortDateString()}";
 
                             // Заголовки таблицы
                             for (int i = 0; i < _currentReport.Columns.Count; i++)

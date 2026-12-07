@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
@@ -95,7 +95,7 @@ namespace SkladUchet.Forms
 
             try
             {
-                Db.Execute("UPDATE operacii SET nazvanie=@n WHERE kod_operacii=@k", new SqlParameter("@n", newName), new SqlParameter("@k", kod));
+                StockService.RenameOperation(Convert.ToInt32(kod), newName);
                 LoadData();
             }
             catch (Exception ex) { MessageBox.Show("Ошибка сохранения: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error); }
