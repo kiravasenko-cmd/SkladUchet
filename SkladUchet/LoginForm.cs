@@ -24,7 +24,8 @@ namespace SkladUchet.Forms
             var init = DbBootstrap.LastResult;
             if (init != null && init.Success)
             {
-                lblDb.Text = "База данных: " + init.Catalog + " @ " + init.Server;
+                lblDb.Text = "База данных: " + init.Catalog + " @ " + init.Server
+                    + " — товаров: " + init.Goods + ", движений: " + init.Movements;
                 lblDb.Visible = true;
             }
         }

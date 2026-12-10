@@ -137,7 +137,7 @@ namespace SkladUchet.Forms
             // 
             this.AcceptButton = this.btnLogin;
             this.CancelButton = this.btnExit;
-            this.ClientSize = new System.Drawing.Size(600, 235);
+            this.ClientSize = new System.Drawing.Size(700, 235);
             this.Controls.Add(this.lblLogin);
             this.Controls.Add(this.txtLogin);
             this.Controls.Add(this.lblParol);
