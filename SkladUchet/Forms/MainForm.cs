@@ -188,7 +188,7 @@ namespace SkladUchet.Forms
                        SUM(CASE WHEN o.nazvanie=N'Расход' THEN b.kolichestvo ELSE 0 END) AS rashod
                 FROM bazadvizheniya b
                 JOIN operacii o ON o.kod_operacii = b.kod_operacii
-                WHERE b.data_operacii >= DATEADD(MONTH, -5, DATEADD(DAY, 1-DATEPART(DAY, CAST(GETDATE() AS DATE))))
+                WHERE b.data_operacii >= DATEADD(MONTH, -5, DATEADD(DAY, 1-DATEPART(DAY, CAST(GETDATE() AS DATE)), CAST(GETDATE() AS DATE)))
                 GROUP BY YEAR(b.data_operacii), MONTH(b.data_operacii)
                 ORDER BY y, m");
 
