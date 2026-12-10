@@ -11,10 +11,27 @@
 
 1. На Windows установите .NET Framework 4.8, Visual Studio с поддержкой разработки .NET
    и SQL Server Express LocalDB (входит в Visual Studio) либо SQL Server Express.
-2. Откройте `SkladUchet.sln` и восстановите NuGet-пакеты:
-   - в Visual Studio: правый клик по решению → **Restore NuGet Packages**, затем **F5**;
-   - в командной строке: скачайте `nuget.exe` и выполните `.\nuget.exe restore SkladUchet.sln`
+2. Восстановите NuGet-пакеты — **до первой сборки**, иначе будут ошибки
+   «не найдено пространство имён ClosedXML / Xceed»:
+   - **быстрый способ (без интернета):** скопируйте папку `packages` из вашего рабочего
+     проекта в корень решения — в ту же папку, где лежит `SkladUchet.sln`
+     (то есть на уровень выше папки `SkladUchet` с `.csproj`). Версии в вашей папке
+     `packages` полностью совпадают с `SkladUchet/packages.config`, поэтому копия
+     подходит как есть;
+   - **в Visual Studio:** правый клик по решению → **Restore NuGet Packages**, затем **F5**;
+   - **в командной строке:** скачайте `nuget.exe` и выполните `.\nuget.exe restore SkladUchet.sln`
      (команда `nuget restore ...` не сработает, если `nuget.exe` не установлен в PATH).
+
+   Ожидаемая структура после восстановления пакетов:
+
+   ```
+   SkladUchet.sln
+   packages\                  ← папка с пакетами NuGet (14 штук)
+   SkladUchet\
+       SkladUchet.csproj
+       packages.config
+       ...
+   ```
 3. Запустите приложение. При первом запуске программа **сама подготовит базу данных**:
    найдёт доступный экземпляр SQL Server, создаст базу `SkladUchet`, создаст таблицы
    и загрузит демонстрационные данные. Отдельный файл базы скачивать не нужно.
