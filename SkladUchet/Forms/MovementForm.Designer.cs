@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
@@ -48,6 +48,7 @@ namespace SkladUchet.Forms
         private SkladUchet.Forms.RoundedButton btnResetFilter;
         private SkladUchet.Forms.RoundedButton btnDelete;
         private SkladUchet.Forms.RoundedButton btnRefresh;
+        private SkladUchet.Forms.RoundedButton btnExportCsv;
 
         private System.Windows.Forms.DataGridView dgv;
         private System.Windows.Forms.Label lblCount;
@@ -94,6 +95,7 @@ namespace SkladUchet.Forms
             this.btnResetFilter = new SkladUchet.Forms.RoundedButton();
             this.btnDelete = new SkladUchet.Forms.RoundedButton();
             this.btnRefresh = new SkladUchet.Forms.RoundedButton();
+            this.btnExportCsv = new SkladUchet.Forms.RoundedButton();
 
             this.dgv = new System.Windows.Forms.DataGridView();
             this.lblCount = new System.Windows.Forms.Label();
@@ -104,7 +106,7 @@ namespace SkladUchet.Forms
             this.SuspendLayout();
 
             // --- ВЕРХНЯЯ ПАНЕЛЬ (ДОБАВЛЕНИЕ) ---
-            this.topPanel.BackColor = System.Drawing.Color.FromArgb(149, 125, 173);
+            this.topPanel.BackColor = System.Drawing.Color.FromArgb(94, 43, 52);
             this.topPanel.Dock = System.Windows.Forms.DockStyle.Top;
             this.topPanel.Height = 140;
             this.topPanel.Padding = new System.Windows.Forms.Padding(15, 10, 15, 10);
@@ -143,11 +145,11 @@ namespace SkladUchet.Forms
             this.txtQty.Location = new Point(225, 92); this.txtQty.Size = new Size(80, 25); this.txtQty.Text = "1";
             this.txtQty.KeyPress += new KeyPressEventHandler(this.txtQty_KeyPress);
 
-            this.btnAddMovement.BackColor = System.Drawing.Color.FromArgb(236, 240, 241);
+            this.btnAddMovement.BackColor = System.Drawing.Color.FromArgb(243, 236, 236);
             this.btnAddMovement.FlatAppearance.BorderSize = 0;
             this.btnAddMovement.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnAddMovement.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.btnAddMovement.ForeColor = System.Drawing.Color.FromArgb(80, 80, 80);
+            this.btnAddMovement.ForeColor = System.Drawing.Color.FromArgb(58, 45, 46);
             this.btnAddMovement.Location = new Point(320, 90);
             this.btnAddMovement.Size = new System.Drawing.Size(120, 27);
             this.btnAddMovement.Text = "Добавить запись";
@@ -155,7 +157,7 @@ namespace SkladUchet.Forms
             this.btnAddMovement.Click += new System.EventHandler(this.btnAddMovement_Click);
 
             // --- ПАНЕЛЬ ФИЛЬТРОВ ---
-            this.filterPanel.BackColor = System.Drawing.Color.FromArgb(236, 240, 241);
+            this.filterPanel.BackColor = System.Drawing.Color.FromArgb(243, 236, 236);
             this.filterPanel.Dock = System.Windows.Forms.DockStyle.Top;
             this.filterPanel.Height = 140; // Увеличили высоту для кнопок
             this.filterPanel.Padding = new System.Windows.Forms.Padding(10);
@@ -176,6 +178,7 @@ namespace SkladUchet.Forms
             this.filterPanel.Controls.Add(this.btnResetFilter);
             this.filterPanel.Controls.Add(this.btnDelete);
             this.filterPanel.Controls.Add(this.btnRefresh);
+            this.filterPanel.Controls.Add(this.btnExportCsv);
 
             this.lblFilterTitle.AutoSize = true; this.lblFilterTitle.Font = new Font("Segoe UI", 10F, FontStyle.Bold); this.lblFilterTitle.Location = new Point(15, 10); this.lblFilterTitle.Text = "Фильтрация данных:";
 
@@ -198,32 +201,36 @@ namespace SkladUchet.Forms
             this.cbFilterOper.DropDownStyle = ComboBoxStyle.DropDownList; this.cbFilterOper.Location = new Point(770, 60); this.cbFilterOper.Size = new Size(100, 25);
 
             // Кнопки (сдвинули вниз)
-            this.btnFilter.BackColor = Color.FromArgb(245, 245, 245); this.btnFilter.FlatStyle = FlatStyle.Flat; this.btnFilter.FlatAppearance.BorderSize = 0;
+            this.btnFilter.BackColor = Color.FromArgb(243, 236, 236); this.btnFilter.FlatStyle = FlatStyle.Flat; this.btnFilter.FlatAppearance.BorderSize = 0;
             this.btnFilter.Location = new Point(15, 100); this.btnFilter.Size = new Size(100, 27); this.btnFilter.Text = "Применить";
             this.btnFilter.Cursor = Cursors.Hand; this.btnFilter.Click += new System.EventHandler(this.btnFilter_Click);
 
-            this.btnResetFilter.BackColor = Color.FromArgb(245, 245, 245); this.btnResetFilter.FlatStyle = FlatStyle.Flat; this.btnResetFilter.FlatAppearance.BorderSize = 0;
+            this.btnResetFilter.BackColor = Color.FromArgb(243, 236, 236); this.btnResetFilter.FlatStyle = FlatStyle.Flat; this.btnResetFilter.FlatAppearance.BorderSize = 0;
             this.btnResetFilter.Location = new Point(125, 100); this.btnResetFilter.Size = new Size(120, 27); this.btnResetFilter.Text = "Сбросить фильтр";
             this.btnResetFilter.Cursor = Cursors.Hand; this.btnResetFilter.Click += new System.EventHandler(this.btnResetFilter_Click);
 
-            this.btnDelete.BackColor = Color.FromArgb(245, 245, 245); this.btnDelete.FlatStyle = FlatStyle.Flat; this.btnDelete.FlatAppearance.BorderSize = 0;
+            this.btnDelete.BackColor = Color.FromArgb(243, 236, 236); this.btnDelete.FlatStyle = FlatStyle.Flat; this.btnDelete.FlatAppearance.BorderSize = 0;
             this.btnDelete.Location = new Point(720, 100); this.btnDelete.Size = new Size(120, 27); this.btnDelete.Text = "Удалить запись";
             this.btnDelete.Cursor = Cursors.Hand; this.btnDelete.Click += new System.EventHandler(this.btnDelete_Click);
 
-            this.btnRefresh.BackColor = Color.FromArgb(245, 245, 245); this.btnRefresh.FlatStyle = FlatStyle.Flat; this.btnRefresh.FlatAppearance.BorderSize = 0;
+            this.btnRefresh.BackColor = Color.FromArgb(243, 236, 236); this.btnRefresh.FlatStyle = FlatStyle.Flat; this.btnRefresh.FlatAppearance.BorderSize = 0;
             this.btnRefresh.Location = new Point(850, 100); this.btnRefresh.Size = new Size(100, 27); this.btnRefresh.Text = "Обновить";
             this.btnRefresh.Cursor = Cursors.Hand; this.btnRefresh.Click += new System.EventHandler(this.btnRefresh_Click);
+
+            this.btnExportCsv.BackColor = Color.FromArgb(243, 236, 236); this.btnExportCsv.FlatStyle = FlatStyle.Flat; this.btnExportCsv.FlatAppearance.BorderSize = 0;
+            this.btnExportCsv.Location = new Point(255, 100); this.btnExportCsv.Size = new Size(110, 27); this.btnExportCsv.Text = "В CSV";
+            this.btnExportCsv.Cursor = Cursors.Hand; this.btnExportCsv.Click += new System.EventHandler(this.btnExportCsv_Click);
 
             // --- ТАБЛИЦА ---
             this.dgv.AllowUserToAddRows = false;
             this.dgv.AllowUserToDeleteRows = false;
             this.dgv.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.dgv.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgv.BackgroundColor = System.Drawing.Color.FromArgb(240, 240, 240);
+            this.dgv.BackgroundColor = System.Drawing.Color.FromArgb(250, 246, 246);
             this.dgv.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.dgv.ColumnHeadersHeight = 40;
             this.dgv.EnableHeadersVisualStyles = false;
-            this.dgv.ColumnHeadersDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(149, 125, 173);
+            this.dgv.ColumnHeadersDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(94, 43, 52);
             this.dgv.ColumnHeadersDefaultCellStyle.ForeColor = System.Drawing.Color.White;
             this.dgv.ColumnHeadersDefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.dgv.ColumnHeadersDefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
@@ -20,6 +20,17 @@ namespace SkladUchet.Forms
             cbFilterField.Items.AddRange(new object[] { "Код", "Название" });
             cbFilterField.SelectedIndex = 0;
             LoadData();
+            ApplyRights();
+        }
+
+        /// <summary>Справочники изменяет только администратор.</summary>
+        private void ApplyRights()
+        {
+            if (Session.CanEditReference) return;
+            btnAdd.Enabled = false;
+            btnDelete.Enabled = false;
+            btnAdd.Text = "Недоступно";
+            btnDelete.Text = "Недоступно";
         }
 
         private bool IsValidText(string text) => text.All(c => char.IsLetterOrDigit(c) || c == ' ' || c == '.' || c == ',' || c == '-' || c == '(' || c == ')' || c == '№');
@@ -38,14 +49,14 @@ namespace SkladUchet.Forms
             foreach (DataGridViewColumn col in dgv.Columns)
                 if (col.Name != "btnSave") col.SortMode = DataGridViewColumnSortMode.Automatic;
 
-            if (!dgv.Columns.Contains("btnSave"))
+            if (Session.CanEditReference && !dgv.Columns.Contains("btnSave"))
             {
                 var btnCol = new DataGridViewButtonColumn();
                 btnCol.Name = "btnSave"; btnCol.HeaderText = "Изм."; btnCol.Text = "✔"; btnCol.UseColumnTextForButtonValue = true;
                 btnCol.Width = 50; btnCol.FillWeight = 10; btnCol.FlatStyle = FlatStyle.Flat;
-                btnCol.DefaultCellStyle.BackColor = Color.FromArgb(46, 204, 113);
+                btnCol.DefaultCellStyle.BackColor = Color.FromArgb(74, 124, 96);
                 btnCol.DefaultCellStyle.ForeColor = Color.White;
-                btnCol.DefaultCellStyle.SelectionBackColor = Color.FromArgb(46, 204, 113);
+                btnCol.DefaultCellStyle.SelectionBackColor = Color.FromArgb(74, 124, 96);
                 btnCol.DefaultCellStyle.SelectionForeColor = Color.White;
                 btnCol.DefaultCellStyle.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
                 btnCol.SortMode = DataGridViewColumnSortMode.NotSortable;
@@ -61,6 +72,11 @@ namespace SkladUchet.Forms
 
         private void btnAdd_Click(object sender, EventArgs e)
         {
+            if (!Session.CanEditReference)
+            {
+                MessageBox.Show("Добавление в справочники доступно только администратору.", "Недостаточно прав", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
             string newName = Interaction.InputBox("Введите название операции (до 100 символов):", "Добавление операции", "");
             newName = newName?.Trim() ?? "";
 
@@ -81,6 +97,11 @@ namespace SkladUchet.Forms
 
         private void btnEdit_Click(object sender, EventArgs e)
         {
+            if (!Session.CanEditReference)
+            {
+                MessageBox.Show("Изменение справочников доступно только администратору.", "Недостаточно прав", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
             if (dgv.CurrentRow == null) { MessageBox.Show("Выберите строку для изменения.", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
 
             var kod = dgv.CurrentRow.Cells["kod"].Value;
@@ -95,7 +116,7 @@ namespace SkladUchet.Forms
 
             try
             {
-                Db.Execute("UPDATE operacii SET nazvanie=@n WHERE kod_operacii=@k", new SqlParameter("@n", newName), new SqlParameter("@k", kod));
+                StockService.RenameOperation(Convert.ToInt32(kod), newName);
                 LoadData();
             }
             catch (Exception ex) { MessageBox.Show("Ошибка сохранения: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error); }
@@ -109,6 +130,11 @@ namespace SkladUchet.Forms
 
         private void btnDelete_Click(object sender, EventArgs e)
         {
+            if (!Session.CanEditReference)
+            {
+                MessageBox.Show("Удаление справочников доступно только администратору.", "Недостаточно прав", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
             if (dgv.CurrentRow == null) { MessageBox.Show("Выберите строку для удаления.", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
 
             var kod = dgv.CurrentRow.Cells["kod"].Value;

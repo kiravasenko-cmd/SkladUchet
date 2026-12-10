@@ -1,4 +1,4 @@
-﻿namespace SkladUchet.Forms
+namespace SkladUchet.Forms
 {
     partial class MainForm
     {
@@ -50,7 +50,7 @@
             this.lblWelcome.BackColor = System.Drawing.Color.Transparent;
             this.lblWelcome.Dock = System.Windows.Forms.DockStyle.Fill; // Растягиваем на всю форму
             this.lblWelcome.Font = new System.Drawing.Font("Segoe UI", 36F, System.Drawing.FontStyle.Bold); // Увеличили шрифт
-            this.lblWelcome.ForeColor = System.Drawing.Color.Red; // Красный цвет
+            this.lblWelcome.ForeColor = System.Drawing.Color.FromArgb(160, 68, 68); // Красный цвет
             this.lblWelcome.Name = "lblWelcome";
             this.lblWelcome.Text = "Добро пожаловать!";
             this.lblWelcome.TextAlign = System.Drawing.ContentAlignment.MiddleCenter; // Выравнивание по центру

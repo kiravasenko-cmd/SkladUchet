@@ -96,6 +96,14 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Data\Db.cs" />
+    <Compile Include="Data\DbBootstrap.cs" />
+    <Compile Include="Data\StockService.cs" />
+    <Compile Include="Data\Session.cs" />
+    <Compile Include="Data\ExportService.cs" />
+    <Compile Include="Ui\Theme.cs" />
+    <Compile Include="Ui\BarChart.cs" />
+    <Compile Include="Forms\StockForm.cs" />
+    <Compile Include="Forms\InventoryForm.cs" />
     <Compile Include="Forms\KladovshikForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -194,6 +202,16 @@
     <Content Include="Images\1.png" />
     <Content Include="Images\2.png" />
     <Content Include="Sql\TDatabase.sql" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Схема и демоданные встраиваются в сборку: программа сама создаёт
+         базу при первом запуске, отдельные файлы с базой не нужны. -->
+    <EmbeddedResource Include="Sql\Schema.sql">
+      <LogicalName>SkladUchet.Sql.Schema.sql</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Sql\DemoData.sql">
+      <LogicalName>SkladUchet.Sql.DemoData.sql</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
   <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

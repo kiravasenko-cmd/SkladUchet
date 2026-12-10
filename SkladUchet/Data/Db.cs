@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
@@ -9,8 +9,39 @@ namespace SkladUchet.Data
 {
     public static class Db
     {
-        public static string ConnectionString =>
-            ConfigurationManager.ConnectionStrings["SkladUchetCS"].ConnectionString;
+        // Строка подключения из App.config. Она же используется, если
+        // подготовка базы не нашла доступного сервера.
+        public static string ConfiguredConnectionString
+        {
+            get
+            {
+                var entry = ConfigurationManager.ConnectionStrings["SkladUchetCS"];
+                return entry == null ? string.Empty : entry.ConnectionString;
+            }
+        }
+
+        // Фактически используемая строка подключения. После подготовки базы
+        // сюда попадает найденный рабочий экземпляр SQL Server.
+        private static string _connectionString;
+
+        public static string ConnectionString
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(_connectionString))
+                    _connectionString = ConfiguredConnectionString;
+                return _connectionString;
+            }
+        }
+
+        /// <summary>
+        /// Запоминает строку подключения, найденную при подготовке базы.
+        /// </summary>
+        public static void UseConnectionString(string connectionString)
+        {
+            if (!string.IsNullOrEmpty(connectionString))
+                _connectionString = connectionString;
+        }
 
         // ---------- Подключение ----------
         public static SqlConnection Open()
@@ -71,14 +102,21 @@ namespace SkladUchet.Data
             }
         }
 
+        private static string Sha256Unicode(string text)
+        {
+            using (var sha = SHA256.Create())
+                return BitConverter.ToString(sha.ComputeHash(Encoding.Unicode.GetBytes(text))).Replace("-", "");
+        }
+
         // ---------- Авторизация ----------
         public static bool Login(string login, string parol, out string rol)
         {
             rol = null;
             var dt = Query(
-                "SELECT rol FROM polzovateli WHERE login=@l AND parol=@p",
+                "SELECT rol FROM polzovateli WHERE login=@l AND (parol=@p OR parol=@legacy)",
                 new SqlParameter("@l", login),
-                new SqlParameter("@p", Sha256(parol)));
+                new SqlParameter("@p", Sha256(parol)),
+                new SqlParameter("@legacy", Sha256Unicode(parol)));
             if (dt.Rows.Count == 0) return false;
             rol = dt.Rows[0]["rol"].ToString();
             return true;
