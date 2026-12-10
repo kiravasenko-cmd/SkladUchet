@@ -71,3 +71,15 @@ CREATE TABLE polzovateli (
     rol       NVARCHAR(30) NOT NULL DEFAULT N'Пользователь'
 );
 GO
+
+-- ---------- Индексы для отчётов ----------
+IF NOT EXISTS (SELECT 1 FROM sys.indexes
+               WHERE object_id = OBJECT_ID('bazadvizheniya')
+                 AND name = 'IX_bazadvizheniya_data')
+    CREATE NONCLUSTERED INDEX IX_bazadvizheniya_data ON bazadvizheniya(data_operacii);
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.indexes
+               WHERE object_id = OBJECT_ID('bazadvizheniya')
+                 AND name = 'IX_bazadvizheniya_tmc_sklad')
+    CREATE NONCLUSTERED INDEX IX_bazadvizheniya_tmc_sklad ON bazadvizheniya(kod_tmc, kod_sklada);
+GO

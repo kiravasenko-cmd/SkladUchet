@@ -32,6 +32,18 @@ namespace SkladUchet.Data
 
         /// <summary>Демонстрационные данные были загружены.</summary>
         public bool SeedApplied;
+
+        /// <summary>Количество товаров в базе.</summary>
+        public int Goods;
+
+        /// <summary>Количество складов в базе.</summary>
+        public int Warehouses;
+
+        /// <summary>Количество кладовщиков в базе.</summary>
+        public int Keepers;
+
+        /// <summary>Количество движений в базе.</summary>
+        public int Movements;
     }
 
     /// <summary>
@@ -50,6 +62,11 @@ namespace SkladUchet.Data
         private const string MasterCatalog = "master";
         private const string DefaultCatalog = "SkladUchet";
         private const int ConnectTimeoutSeconds = 15;
+
+        // Минимальный объём демоданных: если в базе меньше записей,
+        // программа доливает недостающее скриптом с данными.
+        private const int MinDemoGoods = 60;
+        private const int MinDemoMovements = 1000;
 
         private const string SchemaResource = "SkladUchet.Sql.Schema.sql";
         private const string SchemaFile = "Schema.sql";
@@ -116,11 +133,21 @@ namespace SkladUchet.Data
                             result.SchemaCreated = true;
                         }
 
-                        if (!HasUsers(cn))
+                        // Индексы нужны для отчётов: история движений большая.
+                        EnsureIndexes(cn);
+
+                        // Демоданные доливаются, если база пустая или в ней
+                        // заметно меньше записей, чем загружает скрипт.
+                        if (NeedsDemoData(cn))
                         {
                             RunEmbeddedScript(cn, SeedResource, SeedFile);
                             result.SeedApplied = true;
                         }
+
+                        result.Goods = CountOf(cn, "SELECT COUNT(*) FROM tovary");
+                        result.Movements = CountOf(cn, "SELECT COUNT(*) FROM bazadvizheniya");
+                        result.Warehouses = CountOf(cn, "SELECT COUNT(*) FROM sklad");
+                        result.Keepers = CountOf(cn, "SELECT COUNT(*) FROM kladovshik");
                     }
 
                     // 3. Все последующие обращения к базе идут через найденное подключение.
@@ -134,9 +161,10 @@ namespace SkladUchet.Data
                     if (result.DatabaseCreated) actions.Add("создана база данных");
                     if (result.SchemaCreated) actions.Add("созданы таблицы");
                     if (result.SeedApplied) actions.Add("загружены демонстрационные данные");
-                    result.Message = actions.Count == 0
-                        ? "База данных «" + catalog + "» готова."
-                        : "База данных «" + catalog + "» готова: " + string.Join(", ", actions.ToArray()) + ".";
+                    result.Message = "База данных «" + catalog + "» готова"
+                        + (actions.Count == 0 ? "." : ": " + string.Join(", ", actions.ToArray()) + ".")
+                        + " Товаров: " + result.Goods + ", складов: " + result.Warehouses
+                        + ", кладовщиков: " + result.Keepers + ", движений: " + result.Movements + ".";
                     return result;
                 }
                 catch (Exception ex)
@@ -265,11 +293,54 @@ namespace SkladUchet.Data
             }
         }
 
-        private static bool HasUsers(SqlConnection cn)
+        /// <summary>
+        /// Число записей в таблице по запросу (0, если запрос не выполнился).
+        /// </summary>
+        private static int CountOf(SqlConnection cn, string sql)
         {
-            using (var cmd = new SqlCommand("SELECT COUNT(*) FROM polzovateli", cn))
+            using (var cmd = new SqlCommand(sql, cn))
             {
-                return Convert.ToInt32(cmd.ExecuteScalar()) > 0;
+                object value = cmd.ExecuteScalar();
+                return value == null || value == DBNull.Value
+                    ? 0
+                    : Convert.ToInt32(value);
+            }
+        }
+
+        /// <summary>
+        /// Проверяет, что демоданных достаточно. Если база пустая или в ней
+        /// заметно меньше записей, чем загружает скрипт, программа доливает
+        /// недостающее (скрипт идемпотентный — дубли не появляются).
+        /// </summary>
+        private static bool NeedsDemoData(SqlConnection cn)
+        {
+            if (CountOf(cn, "SELECT COUNT(*) FROM polzovateli") == 0) return true;
+            if (CountOf(cn, "SELECT COUNT(*) FROM tovary") < MinDemoGoods) return true;
+            if (CountOf(cn, "SELECT COUNT(*) FROM bazadvizheniya") < MinDemoMovements) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Создаёт индексы для отчётов по движениям, если их ещё нет.
+        /// </summary>
+        private static void EnsureIndexes(SqlConnection cn)
+        {
+            const string sql = @"
+                IF NOT EXISTS (SELECT 1 FROM sys.indexes
+                               WHERE object_id = OBJECT_ID('bazadvizheniya')
+                                 AND name = 'IX_bazadvizheniya_data')
+                    CREATE NONCLUSTERED INDEX IX_bazadvizheniya_data
+                        ON bazadvizheniya(data_operacii);
+                IF NOT EXISTS (SELECT 1 FROM sys.indexes
+                               WHERE object_id = OBJECT_ID('bazadvizheniya')
+                                 AND name = 'IX_bazadvizheniya_tmc_sklad')
+                    CREATE NONCLUSTERED INDEX IX_bazadvizheniya_tmc_sklad
+                        ON bazadvizheniya(kod_tmc, kod_sklada);";
+
+            using (var cmd = new SqlCommand(sql, cn))
+            {
+                cmd.CommandTimeout = 120;
+                cmd.ExecuteNonQuery();
             }
         }
 
