@@ -7,14 +7,17 @@ from pygments.formatters import ImageFormatter
 
 OUT = "/home/user/SkladUchet/PracticeReport/images/"
 
-fmt = ImageFormatter(
-    font_name="/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
-    font_size=19,
-    style="default",
-    line_numbers=False,
-    image_pad=14,
-    line_pad=4,
-)
+def make_fmt():
+    # ВАЖНО: для каждого фрагмента — свежий форматтер, иначе ImageFormatter
+    # сохраняет состояние между вызовами и дорисовывает код поверх предыдущего.
+    return ImageFormatter(
+        font_name="/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
+        font_size=19,
+        style="default",
+        line_numbers=False,
+        image_pad=14,
+        line_pad=4,
+    )
 
 # Рисунок 4.4 — SELECT с JOIN (MovementForm.cs, метод LoadData)
 SQL_SELECT = """\
@@ -70,7 +73,7 @@ using (var tx = cn.BeginTransaction(IsolationLevel.Serializable))
     tx.Commit();
 }"""
 
-open(OUT + "fig44_select.png", "wb").write(highlight(SQL_SELECT, SqlLexer(), fmt))
-open(OUT + "fig45_insert.png", "wb").write(highlight(CS_INSERT, CSharpLexer(), fmt))
-open(OUT + "fig46_update.png", "wb").write(highlight(CS_UPDATE, CSharpLexer(), fmt))
+open(OUT + "fig44_select.png", "wb").write(highlight(SQL_SELECT, SqlLexer(), make_fmt()))
+open(OUT + "fig45_insert.png", "wb").write(highlight(CS_INSERT, CSharpLexer(), make_fmt()))
+open(OUT + "fig46_update.png", "wb").write(highlight(CS_UPDATE, CSharpLexer(), make_fmt()))
 print("code figures done")
